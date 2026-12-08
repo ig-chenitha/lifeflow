@@ -57,8 +57,8 @@ function Setup({ onComplete }) {
   const update = (key,value) => setForm(f=>({...f,[key]:value}));
   const submit = e => {
     e.preventDefault();
-    if (!form.firstName.trim() || !form.lastName.trim() || !form.birthYear || !form.email.trim() || !form.country) {
-      setError('Please complete your name, date of birth, email and country.'); return;
+    if (!form.firstName.trim() || !form.lastName.trim() || !form.birthYear || !form.birthMonth || !form.birthDate || !form.age || !form.height || !form.weight || !form.email.trim() || !form.phone.trim() || !form.country) {
+      setError('Please complete all required profile details before continuing.'); return;
     }
     const age = form.age || String(Math.max(0,new Date().getFullYear()-Number(form.birthYear)));
     onComplete({...form,age});
@@ -71,13 +71,13 @@ function Setup({ onComplete }) {
           <label>First name<input required value={form.firstName} onChange={e=>update('firstName',e.target.value)} placeholder="e.g. Alex"/></label>
           <label>Last name<input required value={form.lastName} onChange={e=>update('lastName',e.target.value)} placeholder="e.g. Morgan"/></label>
           <label>Birth year<input type="number" min="1900" max={new Date().getFullYear()} value={form.birthYear} onChange={e=>update('birthYear',e.target.value)} placeholder="1998"/></label>
-          <label>Birth month<select value={form.birthMonth} onChange={e=>update('birthMonth',e.target.value)}><option value="">Select month</option>{['January','February','March','April','May','June','July','August','September','October','November','December'].map((m,i)=><option key={m} value={i+1}>{m}</option>)}</select></label>
-          <label>Birth date<input type="number" min="1" max="31" value={form.birthDate} onChange={e=>update('birthDate',e.target.value)} placeholder="Day"/></label>
-          <label>Age <span className="optional">optional</span><input type="number" min="1" max="120" value={form.age} onChange={e=>update('age',e.target.value)} placeholder="Auto calculated if blank"/></label>
-          <label>Height (cm)<input type="number" min="50" max="260" value={form.height} onChange={e=>update('height',e.target.value)} placeholder="e.g. 175"/></label>
-          <label>Weight (kg)<input type="number" min="10" max="400" step="0.1" value={form.weight} onChange={e=>update('weight',e.target.value)} placeholder="e.g. 68.5"/></label>
+          <label>Birth month<select required value={form.birthMonth} onChange={e=>update('birthMonth',e.target.value)}><option value="">Select month</option>{['January','February','March','April','May','June','July','August','September','October','November','December'].map((m,i)=><option key={m} value={i+1}>{m}</option>)}</select></label>
+          <label>Birth date<input required type="number" min="1" max="31" value={form.birthDate} onChange={e=>update('birthDate',e.target.value)} placeholder="Day"/></label>
+          <label>Age<input required type="number" min="1" max="120" value={form.age} onChange={e=>update('age',e.target.value)} placeholder="Auto calculated if blank"/></label>
+          <label>Height (cm)<input required type="number" min="50" max="260" value={form.height} onChange={e=>update('height',e.target.value)} placeholder="e.g. 175"/></label>
+          <label>Weight (kg)<input required type="number" min="10" max="400" step="0.1" value={form.weight} onChange={e=>update('weight',e.target.value)} placeholder="e.g. 68.5"/></label>
           <label className="span-two">Email address<input type="email" required value={form.email} onChange={e=>update('email',e.target.value)} placeholder="you@example.com"/></label>
-          <label>Phone number<input type="tel" value={form.phone} onChange={e=>update('phone',e.target.value)} placeholder="+94 77 123 4567"/></label>
+          <label>Phone number<input required type="tel" value={form.phone} onChange={e=>update('phone',e.target.value)} placeholder="+94 77 123 4567"/></label>
           <label>Country<select required value={form.country} onChange={e=>update('country',e.target.value)}><option value="">Choose country</option>{['Sri Lanka','India','United States','United Kingdom','Australia','Canada','Singapore','United Arab Emirates','Other'].map(c=><option key={c}>{c}</option>)}</select></label>
         </div>
         {error && <p className="form-error">{error}</p>}
@@ -147,6 +147,6 @@ export default function App() {
   useEffect(()=>{if(profile)localStorage.setItem('lifeflow-profile',JSON.stringify(profile));},[profile]);
   useEffect(()=>localStorage.setItem('lifeflow-stats',JSON.stringify(stats)),[stats]);
   const title = ({overview:'Health overview',activity:'Activity',nutrition:'Nutrition',sleep:'Sleep',progress:'Progress',goals:'My goals',plans:'Plans & pricing',settings:'Settings'})[active] || 'LifeFlow';
-  if(!profile) return <Setup onComplete={setProfile}/>;
+  if(!profile) return <Setup onComplete={p=>{setProfile(p);if(p.weight)setStats(s=>({...s,weight:Number(p.weight)}));}}/>;
   return <div className="app-shell"><Sidebar active={active} setActive={setActive} profile={profile} onLogout={()=>{localStorage.removeItem('lifeflow-profile');setProfile(null)}} mobileOpen={mobileOpen} setMobileOpen={setMobileOpen}/><main className="main-area"><header className="topbar"><button className="mobile-menu icon-btn" onClick={()=>setMobileOpen(true)}><Menu size={21}/></button><div className="crumb"><span>LifeFlow</span><ChevronRight size={14}/><b>{title}</b></div><div className="topbar-actions"><button className="search-pill" onClick={()=>setActive('progress')}><span className="search-dot"/>Search your progress</button><button className="notification-btn" title="Notifications"><Bell size={17}/><i/></button><button className="top-avatar" onClick={()=>setActive('settings')}>{profile.firstName?.[0]}{profile.lastName?.[0]}</button></div></header><div className="main-scroll">{active==='overview'?<Overview profile={profile} stats={stats} setStats={setStats} setActive={setActive}/>:active==='plans'?<Plans/>:active==='settings'?<SettingsPage profile={profile} onUpdate={setProfile} onLogout={()=>{localStorage.removeItem('lifeflow-profile');setProfile(null)}}/>:<SimplePage page={active} stats={stats} setStats={setStats}/>}<footer className="app-footer"><Brand compact/><span>Made for your everyday wellbeing.</span><span>LifeFlow © {new Date().getFullYear()}</span></footer></div></main></div>;
 }
