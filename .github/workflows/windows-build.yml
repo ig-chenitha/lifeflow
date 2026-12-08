@@ -15,6 +15,9 @@ permissions:
 jobs:
   build:
     runs-on: windows-latest
+    env:
+      TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+      TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -42,12 +45,10 @@ jobs:
           git push
           "version=$version" >> $env:GITHUB_OUTPUT
       - name: Build and publish signed auto-update release
-        if: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY != '' }}
+        if: ${{ env.TAURI_SIGNING_PRIVATE_KEY != '' }}
         uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
-          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         with:
           tagName: v__VERSION__
           releaseName: LifeFlow v__VERSION__
@@ -57,7 +58,7 @@ jobs:
           includeUpdaterJson: true
           args: --bundles nsis
       - name: Build installer while updater signing is not configured
-        if: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY == '' }}
+        if: ${{ env.TAURI_SIGNING_PRIVATE_KEY == '' }}
         run: npm run tauri build
       - name: Upload unsigned installer artifact
         if: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY == '' }}
