@@ -1,6 +1,13 @@
 name: LifeFlow Android APK
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - "src-tauri/**"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/android-apk.yml"
   workflow_run:
     workflows: ["LifeFlow Windows auto-release"]
     types: [completed]
