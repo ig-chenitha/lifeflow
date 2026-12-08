@@ -19,7 +19,7 @@ The desktop app checks for signed updates quietly when it starts. When a newer s
 
 **One-time release signing setup is required before background updates can work:**
 
-1. On a trusted development computer, run `npm run tauri signer generate -- -w ~/.tauri/lifeflow.key` (Windows PowerShell: use a path such as `$HOME\.tauri\lifeflow.key`).
+1. On a trusted development computer, run `npm run tauri -- signer generate -w ~/.tauri/lifeflow.key` (Windows PowerShell: use a path such as `$HOME\.tauri\lifeflow.key`).
 2. Copy the generated *public key* into `plugins.updater.pubkey` in `src-tauri/tauri.conf.json`, replacing `MINISIGN_PUBLIC_KEY_REQUIRED`.
 3. In GitHub, open **Settings → Secrets and variables → Actions → New repository secret** and add:
    - `TAURI_SIGNING_PRIVATE_KEY`: the full contents of the generated private key file.
