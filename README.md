@@ -1,41 +1,39 @@
 # LifeFlow
 
-**LifeFlow** is a Windows-first personal wellness dashboard inspired by the supplied health dashboard reference and lime-green app mark.
+LifeFlow is a Windows-first personal wellness desktop app built with React, Vite and Tauri 2.
 
-## Features
+## Development
 
-- First-run profile setup: first and last name, date of birth, optional age, height, weight, email, phone and country. No password is requested.
-- Personal greeting based on the time of day.
-- Overview dashboard for steps, sleep, weight, hydration and weekly activity.
-- Activity, nutrition, sleep, progress and goals sections.
-- Free, Pro and Max plan comparison.
-- Responsive layout for desktop and smaller screens.
-- Tauri 2 Windows desktop shell and generated app icon assets.
-- GitHub Actions workflow to build a Windows NSIS installer.
+- `npm install`
+- `npm run dev` for the browser preview
+- `npm run tauri dev` for the Windows desktop app
+- `npm run tauri build` to build the Windows installer
 
-## Plans (display pricing)
+## Guest access
 
-| Plan | Monthly price | Included |
-|---|---:|---|
-| Free | LKR 0 | Basic dashboard, daily logs, 3 goals, weekly summary |
-| Pro | LKR 1,490 | Advanced trends, unlimited goals, reminders, monthly reports |
-| Max | LKR 2,990 | Pro features, deeper insights, exports, premium reports |
+The welcome screen offers **Continue as guest**. Guest setup asks only for a display name and stores the profile locally on that device.
 
-## Run locally
+## Background updates
 
-1. Install Node.js 22 and Rust stable (MSVC toolchain).
-2. Install the Windows prerequisites from the [Tauri guide](https://v2.tauri.app/start/prerequisites/).
-3. Run `npm install`.
-4. Run `npm run icons` to generate platform icon files from `public/lifeflow-icon.svg`.
-5. Run `npm run tauri dev` to open the Windows desktop app.
-6. Run `npm run tauri build` to create the Windows NSIS installer.
+The desktop app checks for signed updates quietly when it starts. When a newer signed release is available, it downloads and installs it in the background, then relaunches LifeFlow. No update toast or notification is shown. The Settings page displays the current app version and update status.
 
-For a browser preview, use `npm run dev`.
+**One-time release signing setup is required before background updates can work:**
 
-## Important scope & privacy
+1. On a trusted development computer, run `npm run tauri signer generate -- -w ~/.tauri/lifeflow.key` (Windows PowerShell: use a path such as `$HOME\.tauri\lifeflow.key`).
+2. Copy the generated *public key* into `plugins.updater.pubkey` in `src-tauri/tauri.conf.json`, replacing `MINISIGN_PUBLIC_KEY_REQUIRED`.
+3. In GitHub, open **Settings → Secrets and variables → Actions → New repository secret** and add:
+   - `TAURI_SIGNING_PRIVATE_KEY`: the full contents of the generated private key file.
+   - `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`: the password used when generating the key (leave the secret empty only if the key was generated without a password).
+4. Never commit or share the private signing key. Keep a secure backup.
 
-This repository contains a functional UI prototype. Profile and sample tracking data are stored in localStorage on the current device; there is no password, backend, cloud sync, health-device integration, real medical data connection, subscription checkout or premium entitlement enforcement. The dashboard includes sample values and manual interactions; it is not a medical device and does not provide medical advice. Do not rely on the sample wellness figures for health decisions.
+After signing is configured, each push to `main` increments the patch version, builds a signed Windows installer, and publishes a GitHub Release with the updater manifest. Installed copies check for that release at next launch.
 
-## GitHub Actions
+Until the public key and GitHub signing secrets are configured, the workflow can build an installer artifact but cannot publish a trusted automatic update. The Settings page deliberately says updates are on the way rather than claiming silent updates are active.
 
-The workflow at `.github/workflows/windows-build.yml` builds a Windows NSIS installer and uploads it as a workflow artifact. The build must complete successfully on GitHub Actions before an installer can be downloaded.
+## Membership code
+
+The membership page accepts the promotional code configured in the app. A real two-person global redemption limit still requires a shared server-side claim store; local-only storage cannot enforce a global limit across computers.
+
+## Privacy
+
+The starter app stores profile and demo wellness data locally. It does not ask for a password, connect to a medical provider, or process subscription payments. LifeFlow is not a medical service.
