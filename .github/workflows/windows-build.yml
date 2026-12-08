@@ -81,7 +81,10 @@ jobs:
           includeUpdaterJson: true
           args: --bundles nsis
 
-      - name: Build Windows installer while updater signing is not configured
+      - name: Generate Windows app icons from the existing LifeFlow icon
+        run: npx tauri icon public/lifeflow-icon.svg --output src-tauri/icons
+
+      - name: Build Windows installer (no signing secrets or login required)
         if: ${{ env.TAURI_SIGNING_PRIVATE_KEY == '' }}
         run: npm run tauri build
 
@@ -93,3 +96,13 @@ jobs:
           path: src-tauri/target/release/bundle/nsis/*.exe
           if-no-files-found: error
           retention-days: 30
+
+      - name: Publish Windows installer to GitHub Releases
+        if: ${{ env.TAURI_SIGNING_PRIVATE_KEY == '' }}
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.version.outputs.version }}
+          name: LifeFlow v${{ steps.version.outputs.version }}
+          body: Windows installer for LifeFlow. This unsigned build does not require a login to install. In-app automatic updates require a signed updater release.
+          files: src-tauri/target/release/bundle/nsis/*.exe
+          make_latest: true
