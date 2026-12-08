@@ -126,3 +126,79 @@ body::-webkit-scrollbar {
   .dashboard-grid { grid-template-columns: minmax(0, 1fr); }
   .energy-panel, .activity-panel, .hydration-panel, .sleep-panel { grid-column: auto; }
 }
+
+/* Final desktop dashboard fit: fixed two-column card map, no clipped third column. */
+.app-shell{display:flex;width:100%;height:100dvh;min-height:0;overflow:hidden}
+.sidebar{flex:0 0 248px;width:248px;height:100dvh;min-height:0;overflow-y:auto;scrollbar-width:none}
+.sidebar::-webkit-scrollbar{display:none}
+.main-area{flex:1 1 0;width:calc(100% - 248px);min-width:0;height:100dvh;min-height:0;overflow:hidden}
+.topbar{flex:0 0 76px;min-width:0}
+.main-scroll{width:100%;min-width:0;min-height:0;flex:1 1 auto;overflow-x:hidden;overflow-y:auto;scrollbar-width:none;-ms-overflow-style:none;padding:clamp(18px,2vw,30px) clamp(18px,2.4vw,36px) 18px}
+.main-scroll::-webkit-scrollbar,html::-webkit-scrollbar,body::-webkit-scrollbar{display:none;width:0;height:0}
+.page-content{width:100%;max-width:none;min-width:0;margin:0}
+.stat-grid{width:100%;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.stat-card{min-width:0;padding:15px}
+.stat-top{min-width:0;gap:6px}
+.stat-label{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.dashboard-grid{width:100%;min-width:0;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);grid-template-rows:minmax(190px,auto) minmax(175px,auto) minmax(165px,auto);grid-template-areas:"energy activity" "energy sleep" "hydration hydration";gap:14px;align-items:stretch}
+.dashboard-grid>.panel{min-width:0;width:100%;height:100%;overflow:hidden}
+.energy-panel{grid-area:energy;grid-row:auto}
+.activity-panel{grid-area:activity;grid-column:auto;min-height:0}
+.sleep-panel{grid-area:sleep;grid-column:auto;min-height:0}
+.hydration-panel{grid-area:hydration;grid-column:auto;min-height:0}
+.movement-summary{gap:10px;padding:clamp(12px,1.5vw,20px) 10px}
+.ring-wrap{flex:0 0 clamp(88px,8vw,112px);width:clamp(88px,8vw,112px);height:clamp(88px,8vw,112px)}
+.water-row{min-width:0;gap:12px}
+.water-glasses{min-width:0;gap:clamp(3px,.5vw,7px)}
+.sleep-main{min-width:0;gap:12px}
+.sleep-duration strong{font-size:clamp(17px,1.8vw,25px)}
+.bottom-grid{width:100%;min-width:0;grid-template-columns:minmax(0,1.55fr) minmax(220px,1fr);gap:14px}
+.bottom-grid>*{min-width:0}
+.quick-actions{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.quick-actions button{min-width:0;padding:10px}
+.quick-actions b,.quick-actions small{overflow-wrap:anywhere}
+.quote-panel{min-width:0}
+.app-footer{width:100%;max-width:none;margin:18px 0 0}
+.update-settings-panel{max-width:900px;margin-top:14px;display:flex;align-items:center;gap:14px;padding:18px 20px}
+.update-settings-icon{width:42px;height:42px;flex:none;border-radius:12px;background:#f1f8df;color:#789b1d;display:grid;place-items:center}
+.update-settings-copy{display:grid;gap:5px;min-width:0}
+.update-settings-copy .eyebrow{font-size:8px;color:#91a94d}
+.update-settings-copy strong{font-size:13px;color:#30332b}
+.update-settings-copy p{font-size:10px;line-height:1.5;color:#85897e;margin:0}
+.update-settings-copy small{font-size:9px;color:#a0a397}
+.update-status-pill{margin-left:auto;flex:none;border-radius:999px;background:#f1f3ed;color:#77816a;padding:7px 10px;font-size:8px;font-weight:900;letter-spacing:.08em}
+.guest-entry{width:min(100%,760px);margin:14px auto 0;padding:15px 18px;border:1px solid #424838;background:#252920;border-radius:14px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.guest-entry-copy{display:grid;gap:4px}
+.guest-entry-copy strong{font-size:12px;color:#f4f6ef}
+.guest-entry-copy span{font-size:10px;color:#a7ab9f}
+.guest-toggle{display:inline-flex;align-items:center;gap:7px;border:1px solid #4b5440;background:#30362a;color:#d9e8c1;border-radius:9px;padding:10px 12px;font-size:10px;font-weight:700;white-space:nowrap}
+.guest-form{display:flex;align-items:center;gap:8px;min-width:0}
+.guest-form input{width:min(220px,32vw);min-width:0;border:1px solid #4b5440;background:#1c2019;color:#fff;border-radius:8px;padding:10px 12px;font-size:11px;outline:none}
+.guest-form .primary-btn{white-space:nowrap}
+@media(max-width:1180px) and (min-width:761px){
+ .sidebar{flex-basis:218px;width:218px}
+ .main-area{width:calc(100% - 218px)}
+ .main-scroll{padding:20px 20px 16px}
+ .stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .dashboard-grid{grid-template-rows:minmax(180px,auto) minmax(165px,auto) minmax(150px,auto)}
+ .bottom-grid{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:760px){
+ .sidebar{width:270px;flex-basis:270px}
+ .main-area{width:100%}
+ .topbar{flex-basis:64px}
+ .dashboard-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto;grid-template-areas:"energy energy" "activity hydration" "sleep sleep";gap:10px}
+ .dashboard-grid>.panel{height:auto}
+ .bottom-grid{grid-template-columns:minmax(0,1fr)}
+ .guest-entry{align-items:stretch;flex-direction:column}
+ .guest-form{width:100%}
+ .guest-form input{width:100%;flex:1}
+ .update-settings-panel{align-items:flex-start;flex-wrap:wrap}
+ .update-status-pill{margin-left:56px}
+}
+@media(max-width:420px){
+ .dashboard-grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"energy" "activity" "hydration" "sleep"}
+ .stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .guest-form{flex-direction:column;align-items:stretch}
+ .guest-form input,.guest-form .primary-btn{width:100%}
+}
