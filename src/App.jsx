@@ -159,9 +159,9 @@ function Membership({ profile, onActivate, membership }) {
 function UpdateCenter() {
   const [release,setRelease] = useState(null);
   useEffect(()=>{let live=true;fetch('https://api.github.com/repos/ig-chenitha/lifeflow/releases/latest',{headers:{Accept:'application/vnd.github+json'}}).then(r=>r.ok?r.json():null).then(data=>{if(live&&data)setRelease(data)}).catch(()=>{});return()=>{live=false}},[]);
-  if (!release) return null;
+  if (!release || release.tag_name === 'v1.0.1' || release.tag_name === '1.0.1') return null;
   const asset=(release.assets||[]).find(a=>a.name?.toLowerCase().endsWith('.exe'));
-  return <div className="update-card"><div className="update-card-head"><span className="update-dot"/><b>LifeFlow update</b><small>{release.tag_name}</small></div><p>{release.name||'A new version is available.'}</p><p className="update-notes">{(release.body||'See release notes for details.').slice(0,180)}</p>{asset?<button className="primary-btn update-install" onClick={()=>window.open(asset.browser_download_url,'_blank','noopener,noreferrer')}><Download size={15}/> Download & install · {(asset.size/1048576).toFixed(1)} MB</button>:<button className="soft-btn" onClick={()=>window.open(release.html_url,'_blank','noopener,noreferrer')}>View release</button>}</div>;
+  return <div className="update-card"><div className="update-card-head"><span className="update-dot"/><b>LifeFlow update</b><small>{release.tag_name}</small></div><p>{release.name||'A new version is available.'}</p><p className="update-notes">{(release.body||'See release notes for details.').slice(0,180)}</p>{asset?<button className="primary-btn update-install" onClick={()=>window.open(asset.browser_download_url,'_blank','noopener,noreferrer')}><Download size={15}/> Download update · {(asset.size/1048576).toFixed(1)} MB</button>:<button className="soft-btn" onClick={()=>window.open(release.html_url,'_blank','noopener,noreferrer')}>View release</button>}</div>;
 }
 
 function Plans({ membership = false }) {
