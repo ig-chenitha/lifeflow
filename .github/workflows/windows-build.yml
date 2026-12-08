@@ -23,14 +23,18 @@ jobs:
         uses: actions/checkout@v4
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
+
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
           node-version: 22
+
       - name: Setup Rust
         uses: dtolnay/rust-toolchain@stable
+
       - name: Install dependencies
         run: npm install
+
       - name: Increment app version
         id: version
         shell: pwsh
@@ -51,6 +55,18 @@ jobs:
           git commit -m "chore: bump LifeFlow version to $version"
           git push
           "version=$version" >> $env:GITHUB_OUTPUT
+
+      - name: Validate updater signing configuration
+        if: ${{ env.TAURI_SIGNING_PRIVATE_KEY != '' }}
+        shell: pwsh
+        run: |
+          $config = Get-Content "src-tauri/tauri.conf.json" -Raw | ConvertFrom-Json
+          $publicKey = $config.plugins.updater.pubkey
+          if ([string]::IsNullOrWhiteSpace($publicKey) -or $publicKey -eq "MINISIGN_PUBLIC_KEY_REQUIRED") {
+            Write-Error "Updater signing is enabled but src-tauri/tauri.conf.json still has the placeholder public key. Add the matching minisign public key before publishing signed releases."
+            exit 1
+          }
+
       - name: Build and publish signed auto-update release
         if: ${{ env.TAURI_SIGNING_PRIVATE_KEY != '' }}
         uses: tauri-apps/tauri-action@v0
@@ -59,14 +75,16 @@ jobs:
         with:
           tagName: v__VERSION__
           releaseName: LifeFlow v__VERSION__
-          releaseBody: Automated LifeFlow Windows release. The app checks for signed updates in the background.
+          releaseBody: Automated LifeFlow Windows release. Signed updates install quietly and show a one-time confirmation after restart.
           releaseDraft: false
           prerelease: false
           includeUpdaterJson: true
           args: --bundles nsis
-      - name: Build installer while updater signing is not configured
+
+      - name: Build Windows installer while updater signing is not configured
         if: ${{ env.TAURI_SIGNING_PRIVATE_KEY == '' }}
         run: npm run tauri build
+
       - name: Upload unsigned installer artifact
         if: ${{ env.TAURI_SIGNING_PRIVATE_KEY == '' }}
         uses: actions/upload-artifact@v4
