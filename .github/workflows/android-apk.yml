@@ -28,7 +28,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
 
       - name: Setup Java
         uses: actions/setup-java@v4
@@ -50,7 +49,7 @@ jobs:
           targets: aarch64-linux-android
 
       - name: Install frontend dependencies
-        run: npm ci
+        run: npm install
 
       - name: Initialize Tauri Android project
         run: npx tauri android init --ci
