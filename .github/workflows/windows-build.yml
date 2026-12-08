@@ -61,7 +61,7 @@ jobs:
         if: ${{ env.TAURI_SIGNING_PRIVATE_KEY == '' }}
         run: npm run tauri build
       - name: Upload unsigned installer artifact
-        if: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY == '' }}
+        if: ${{ env.TAURI_SIGNING_PRIVATE_KEY == '' }}
         uses: actions/upload-artifact@v4
         with:
           name: LifeFlow-Windows-Installer
