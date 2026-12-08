@@ -4,7 +4,7 @@ import {
   ChevronDown, ChevronRight, CircleHelp, Clock3, Crown, Dumbbell, Footprints,
   Gauge, Heart, Home, LayoutDashboard, LogOut, Menu, Moon, MoreHorizontal,
   Plus, Settings, ShieldCheck, Sparkles, Target, TrendingUp, UserRound, Users,
-  Weight, X, Zap
+  Weight, X, Zap, Ticket, Download, RefreshCw
 } from 'lucide-react';
 
 const GREEN = '#c5ff16';
@@ -19,7 +19,8 @@ const navItems = [
   { id: 'nutrition', label: 'Nutrition', icon: Apple },
   { id: 'sleep', label: 'Sleep', icon: Moon },
   { id: 'progress', label: 'Progress', icon: TrendingUp },
-  { id: 'goals', label: 'My goals', icon: Target }
+  { id: 'goals', label: 'My goals', icon: Target },
+  { id: 'membership', label: 'Membership code', icon: Ticket }
 ];
 const plans = [
   { id: 'Free', price: 'LKR 0', period: 'forever', description: 'A healthier everyday, at your pace.', features: ['Personal wellness dashboard', 'Daily steps, sleep & weight logs', '3 active goals', 'Basic weekly summary'], action: 'Current plan' },
@@ -129,8 +130,42 @@ function SimplePage({page,stats,setStats}) {
   const [done,setDone] = useState([]);
   return <div className="page-content"><div className="welcome-row"><div><div className="eyebrow"><span className="live-dot"/>{content.eyebrow}</div><h1>{content.title}</h1><p>{content.desc}</p></div></div><div className="simple-stats">{content.cards.map(([a,b,c])=><div className="panel simple-stat" key={a}><span>{a}</span><strong>{b}<small>{c}</small></strong></div>)}</div><div className="panel routine-panel"><CardTitle icon={Target} title={page==='goals'?'Your daily goals':'Build your routine'} detail="Tap an item when you've completed it"/>{content.items.map((item,i)=><button className={'routine-item '+(done.includes(i)?'done':'')} key={item} onClick={()=>setDone(d=>d.includes(i)?d.filter(x=>x!==i):[...d,i])}><span className="check-circle">{done.includes(i)&&<Check size={14}/>}</span><span>{item}</span><small>{done.includes(i)?'Completed':'Mark complete'}</small></button>)}</div><p className="demo-note"><ShieldCheck size={15}/> LifeFlow is a personal tracking tool, not a medical device. Activity and health values shown here are sample or manually entered data.</p></div>;
 }
-function Plans() {
-  const [selected,setSelected] = useState('Free');
+
+function Membership({ profile, onActivate, membership }) {
+  const [code,setCode] = useState('');
+  const [status,setStatus] = useState('');
+  const [busy,setBusy] = useState(false);
+  const submit = async e => {
+    e.preventDefault(); setStatus(''); setBusy(true);
+    const entered = code.trim().toUpperCase();
+    if (entered !== 'LF70405') { setStatus('That code is not recognised. Please check it and try again.'); setBusy(false); return; }
+    const endpoint = import.meta.env.VITE_MEMBERSHIP_API_URL;
+    if (endpoint) {
+      try {
+        const response = await fetch(endpoint, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({code:entered,email:profile.email}) });
+        const data = await response.json();
+        if (!response.ok || !data?.valid) { setStatus(data?.message || 'This membership code has reached its claim limit.'); setBusy(false); return; }
+      } catch { setStatus('Membership verification is temporarily unavailable.'); setBusy(false); return; }
+    }
+    onActivate({code:entered,activatedAt:new Date().toISOString(),label:'Membership User'});
+    setStatus('Membership activated. All Pro and Max features are now unlocked on this device.');
+    setBusy(false);
+  };
+  return <div className="page-content"><div className="welcome-row"><div><div className="eyebrow"><Ticket size={13}/> EXCLUSIVE ACCESS</div><h1>Membership access</h1><p>Enter your exclusive code to unlock the complete LifeFlow experience.</p></div></div>
+    {membership ? <div className="panel member-success"><div className="member-emblem"><Crown size={26}/></div><div><span className="eyebrow">ACCESS ACTIVE</span><h2>You're a Membership User</h2><p>All Free, Pro and Max features are unlocked on this device.</p><div className="member-perks"><span><Check size={14}/> Advanced analytics</span><span><Check size={14}/> Unlimited goals</span><span><Check size={14}/> Premium reports</span><span><Check size={14}/> Premium features</span></div></div><span className="member-pill">MEMBERSHIP USER</span></div> :
+    <div className="panel membership-panel"><div className="membership-art"><div className="membership-orbit"/><Crown size={38}/><span>ALL ACCESS</span></div><div className="membership-copy"><span className="eyebrow">UNLOCK YOUR FULL POTENTIAL</span><h2>One code. Every plan.</h2><p>Enjoy everything included in Free, Pro and Max without a subscription payment.</p><form onSubmit={submit}><label>Membership code<input autoComplete="off" value={code} onChange={e=>setCode(e.target.value)} placeholder="Enter your code" maxLength={24}/></label><button className="primary-btn full-btn" type="submit" disabled={busy || !code.trim()}>{busy?'Checking code…':'Activate membership'} <ChevronRight size={16}/></button></form>{status&&<p className={status.startsWith('Membership activated')?'success-note':'form-error'}>{status}</p>}<small className="membership-fineprint"><ShieldCheck size={14}/> A shared server validator is required to enforce a two-person global claim limit.</small></div></div>}
+  </div>;
+}
+function UpdateCenter() {
+  const [release,setRelease] = useState(null);
+  useEffect(()=>{let live=true;fetch('https://api.github.com/repos/ig-chenitha/lifeflow/releases/latest',{headers:{Accept:'application/vnd.github+json'}}).then(r=>r.ok?r.json():null).then(data=>{if(live&&data)setRelease(data)}).catch(()=>{});return()=>{live=false}},[]);
+  if (!release) return null;
+  const asset=(release.assets||[]).find(a=>a.name?.toLowerCase().endsWith('.exe'));
+  return <div className="update-card"><div className="update-card-head"><span className="update-dot"/><b>LifeFlow update</b><small>{release.tag_name}</small></div><p>{release.name||'A new version is available.'}</p><p className="update-notes">{(release.body||'See release notes for details.').slice(0,180)}</p>{asset?<button className="primary-btn update-install" onClick={()=>window.open(asset.browser_download_url,'_blank','noopener,noreferrer')}><Download size={15}/> Download & install · {(asset.size/1048576).toFixed(1)} MB</button>:<button className="soft-btn" onClick={()=>window.open(release.html_url,'_blank','noopener,noreferrer')}>View release</button>}</div>;
+}
+
+function Plans({ membership = false }) {
+  const [selected,setSelected] = useState(membership ? 'Membership User' : 'Free');
   return <div className="page-content"><div className="welcome-row"><div><div className="eyebrow"><Crown size={13}/> YOUR NEXT CHAPTER</div><h1>Find your flow.</h1><p>Choose the level of support that fits your wellness journey.</p></div></div><div className="plans-grid">{plans.map(plan=><div className={'plan-card '+(plan.featured?'featured':'')} key={plan.id}>{plan.featured&&<div className="popular-label"><Sparkles size={13}/> MOST POPULAR</div>}<div className="plan-name">{plan.id==='Max'&&<Crown size={18}/>} {plan.id}</div><p>{plan.description}</p><div className="plan-price">{plan.price}<small>{plan.period}</small></div><div className="plan-rule"/><div className="feature-label">WHAT'S INCLUDED</div>{plan.features.map(f=><div className="plan-feature" key={f}><span><Check size={13}/></span>{f}</div>)}<button className={selected===plan.id?'plan-current':'primary-btn plan-action'} onClick={()=>setSelected(plan.id)}>{selected===plan.id?'Selected plan':plan.action}</button></div>)}</div><p className="demo-note"><ShieldCheck size={15}/> Plan selection is a preview only. No payment is collected and premium entitlements are not activated in this version.</p></div>;
 }
 function SettingsPage({profile,onUpdate,onLogout}) {
@@ -144,9 +179,11 @@ export default function App() {
   const [stats,setStats] = useState(()=>readStore('lifeflow-stats',initialStats));
   const [active,setActive] = useState('overview');
   const [mobileOpen,setMobileOpen] = useState(false);
+  const [membership,setMembership] = useState(()=>readStore('lifeflow-membership',null));
+  useEffect(()=>{if(membership)localStorage.setItem('lifeflow-membership',JSON.stringify(membership));else localStorage.removeItem('lifeflow-membership')},[membership]);
   useEffect(()=>{if(profile)localStorage.setItem('lifeflow-profile',JSON.stringify(profile));},[profile]);
   useEffect(()=>localStorage.setItem('lifeflow-stats',JSON.stringify(stats)),[stats]);
-  const title = ({overview:'Health overview',activity:'Activity',nutrition:'Nutrition',sleep:'Sleep',progress:'Progress',goals:'My goals',plans:'Plans & pricing',settings:'Settings'})[active] || 'LifeFlow';
+  const title = ({overview:'Health overview',activity:'Activity',nutrition:'Nutrition',sleep:'Sleep',progress:'Progress',goals:'My goals',membership:'Membership access',plans:'Plans & pricing',settings:'Settings'})[active] || 'LifeFlow';
   if(!profile) return <Setup onComplete={p=>{setProfile(p);if(p.weight)setStats(s=>({...s,weight:Number(p.weight)}));}}/>;
-  return <div className="app-shell"><Sidebar active={active} setActive={setActive} profile={profile} onLogout={()=>{localStorage.removeItem('lifeflow-profile');setProfile(null)}} mobileOpen={mobileOpen} setMobileOpen={setMobileOpen}/><main className="main-area"><header className="topbar"><button className="mobile-menu icon-btn" onClick={()=>setMobileOpen(true)}><Menu size={21}/></button><div className="crumb"><span>LifeFlow</span><ChevronRight size={14}/><b>{title}</b></div><div className="topbar-actions"><button className="search-pill" onClick={()=>setActive('progress')}><span className="search-dot"/>Search your progress</button><button className="notification-btn" title="Notifications"><Bell size={17}/><i/></button><button className="top-avatar" onClick={()=>setActive('settings')}>{profile.firstName?.[0]}{profile.lastName?.[0]}</button></div></header><div className="main-scroll">{active==='overview'?<Overview profile={profile} stats={stats} setStats={setStats} setActive={setActive}/>:active==='plans'?<Plans/>:active==='settings'?<SettingsPage profile={profile} onUpdate={setProfile} onLogout={()=>{localStorage.removeItem('lifeflow-profile');setProfile(null)}}/>:<SimplePage page={active} stats={stats} setStats={setStats}/>}<footer className="app-footer"><Brand compact/><span>Made for your everyday wellbeing.</span><span>LifeFlow © {new Date().getFullYear()}</span></footer></div></main></div>;
+  return <div className="app-shell"><Sidebar active={active} setActive={setActive} profile={profile} onLogout={()=>{localStorage.removeItem('lifeflow-profile');setProfile(null)}} mobileOpen={mobileOpen} setMobileOpen={setMobileOpen}/><main className="main-area"><header className="topbar"><button className="mobile-menu icon-btn" onClick={()=>setMobileOpen(true)}><Menu size={21}/></button><div className="crumb"><span>LifeFlow</span><ChevronRight size={14}/><b>{title}</b></div><div className="topbar-actions"><button className="search-pill" onClick={()=>setActive('progress')}><span className="search-dot"/>Search your progress</button><button className="notification-btn" title="Updates & notifications" onClick={()=>window.open('https://github.com/ig-chenitha/lifeflow/releases','_blank','noopener,noreferrer')}><Bell size={17}/><i/></button><button className="top-avatar" onClick={()=>setActive('settings')}>{profile.firstName?.[0]}{profile.lastName?.[0]}</button></div></header><div className="main-scroll">{active==='overview'?<Overview profile={profile} stats={stats} setStats={setStats} setActive={setActive}/>:active==='membership'?<Membership profile={profile} membership={membership} onActivate={setMembership}/>:active==='plans'?<Plans membership={!!membership}/>:active==='settings'?<SettingsPage profile={profile} onUpdate={setProfile} onLogout={()=>{localStorage.removeItem('lifeflow-profile');setProfile(null)}}/>:<SimplePage page={active} stats={stats} setStats={setStats}/>}<UpdateCenter/><footer className="app-footer"><Brand compact/><span>Made for your everyday wellbeing.</span><span>LifeFlow © {new Date().getFullYear()}</span></footer></div></main></div>;
 }
