@@ -181,6 +181,27 @@ export default function App() {
   const [membership,setMembership] = useState(()=>readStore('lifeflow-membership',null));
   useEffect(()=>{if(membership)localStorage.setItem('lifeflow-membership',JSON.stringify(membership));else localStorage.removeItem('lifeflow-membership')},[membership]);
   useEffect(()=>{if(profile)localStorage.setItem('lifeflow-profile',JSON.stringify(profile));},[profile]);
+  useEffect(()=>{
+    if (!window.__TAURI_INTERNALS__) return;
+    let cancelled = false;
+    const silentlyUpdate = async () => {
+      try {
+        const { check } = await import('@tauri-apps/plugin-updater');
+        const update = await check();
+        if (update && !cancelled) {
+          await update.downloadAndInstall();
+          if (!cancelled) {
+            const { relaunch } = await import('@tauri-apps/plugin-process');
+            await relaunch();
+          }
+        }
+      } catch (error) {
+        console.info('LifeFlow background update check will retry on next launch.', error);
+      }
+    };
+    silentlyUpdate();
+    return () => { cancelled = true; };
+  }, []);
   useEffect(()=>localStorage.setItem('lifeflow-stats',JSON.stringify(stats)),[stats]);
   const title = ({overview:'Health overview',activity:'Activity',nutrition:'Nutrition',sleep:'Sleep',progress:'Progress',goals:'My goals',membership:'Membership access',plans:'Plans & pricing',settings:'Settings'})[active] || 'LifeFlow';
   if(!profile) return <Setup onComplete={p=>{setProfile(p);if(p.weight)setStats(s=>({...s,weight:Number(p.weight)}));}}/>;
