@@ -1,0 +1,88 @@
+name: LifeFlow Android APK
+
+on:
+  workflow_run:
+    workflows: ["LifeFlow Windows auto-release"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: lifeflow-android-apk
+  cancel-in-progress: false
+
+jobs:
+  build-android:
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout latest LifeFlow source
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK and NDK
+        run: |
+          sdkmanager --install "platforms;android-35" "build-tools;35.0.0" "ndk;27.0.12077973"
+          echo "NDK_HOME=$ANDROID_HOME/ndk/27.0.12077973" >> "$GITHUB_ENV"
+
+      - name: Setup Rust and Android target
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Initialize Tauri Android project
+        run: npx tauri android init --ci
+
+      - name: Build Android APK
+        run: npx tauri android build --apk --target aarch64 --ci
+
+      - name: Find APK and prepare release
+        id: apk
+        shell: bash
+        run: |
+          APK_PATH="$(find src-tauri/gen/android/app/build/outputs/apk -type f -name '*.apk' | head -n 1)"
+          if [ -z "$APK_PATH" ]; then
+            echo "No APK was produced by the Android build."
+            exit 1
+          fi
+          VERSION="$(node -p "require('./package.json').version")"
+          cp "$APK_PATH" "LifeFlow-${VERSION}-android-arm64.apk"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "file=LifeFlow-${VERSION}-android-arm64.apk" >> "$GITHUB_OUTPUT"
+
+      - name: Upload APK build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: LifeFlow-Android-APK
+          path: ${{ steps.apk.outputs.file }}
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Attach APK to the matching GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.apk.outputs.version }}
+          files: ${{ steps.apk.outputs.file }}
+          fail_on_unmatched_files: true
