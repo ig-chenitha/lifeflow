@@ -1,0 +1,47 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "LifeFlow",
+  "version": "1.0.0",
+  "identifier": "com.lifeflow.desktop",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://localhost:5173",
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "LifeFlow — Your Personal Wellness",
+        "width": 1440,
+        "height": 920,
+        "minWidth": 360,
+        "minHeight": 640,
+        "resizable": true,
+        "center": true,
+        "backgroundColor": "#f2f3ef"
+      }
+    ],
+    "security": { "csp": null }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis"],
+    "category": "Lifestyle",
+    "shortDescription": "Your personal wellness dashboard",
+    "longDescription": "Track everyday activity, hydration, sleep, goals and personal progress with LifeFlow.",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "windows": {
+      "nsis": {
+        "displayLanguageSelector": false,
+        "installMode": "currentUser"
+      }
+    }
+  }
+}
